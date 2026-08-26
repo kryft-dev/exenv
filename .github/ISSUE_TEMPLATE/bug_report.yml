@@ -1,0 +1,32 @@
+name: Bug Report
+description: Report an issue or unexpected behavior in exenv
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please fill in the information below to help us diagnose and fix the problem.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened? What did you expect to happen instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      description: Provide the command and a minimal sample .env.example file
+      placeholder: |
+        1. Run `exenv`
+        2. With `.env.example`: ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: exenv Version / OS
+      placeholder: "e.g. exenv v0.1.0 on Linux x86_64"
+    validations:
+      required: true
