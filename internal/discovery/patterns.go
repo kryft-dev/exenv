@@ -17,20 +17,20 @@ var exactTemplateNames = map[string]bool{
 }
 
 var builtinExcludedDirs = map[string]bool{
-	".git":        true,
+	".git":         true,
 	"node_modules": true,
-	"vendor":      true,
-	".venv":       true,
-	"venv":        true,
+	"vendor":       true,
+	".venv":        true,
+	"venv":         true,
 	"__pycache__":  true,
-	".next":       true,
-	".nuxt":       true,
-	"dist":        true,
-	"build":       true,
-	"out":         true,
-	"target":      true,
-	".terraform":  true,
-	".turbo":      true,
+	".next":        true,
+	".nuxt":        true,
+	"dist":         true,
+	"build":        true,
+	"out":          true,
+	"target":       true,
+	".terraform":   true,
+	".turbo":       true,
 }
 
 // IsTemplateFile checks if a filename matches standard environment template patterns.
