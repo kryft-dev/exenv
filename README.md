@@ -25,6 +25,14 @@ go install github.com/kryft-dev/exenv@latest
 
 Download pre-compiled binaries for Linux, macOS, and Windows from GitHub Releases.
 
+### Agent Skill
+
+Install the official exenv skill for AI coding agents:
+
+```bash
+npx skills@latest add kryft-dev/exenv
+```
+
 ## Usage
 
 ### Interactive Mode

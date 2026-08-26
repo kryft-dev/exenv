@@ -20,14 +20,14 @@ Thank you for your interest in contributing to exenv.
    go test -race ./...
    ```
 
-## Code Guidelines
+## Code & Skill Guidelines
 
 - Keep code modular and concise. No single file should exceed 200 lines.
 - Write unit tests for new features and bug fixes.
 - Run tests with race detection: `go test -race ./...`
 - Format code with `gofmt -s -w .`
 - Check code quality with `go vet ./...`
-
+- If your change introduces or modifies CLI flags, template annotations, or runtime behaviors, update the agent skill documentation in `skills/exenv/SKILL.md`.
 ## Commit Style
 
 Use Conventional Commits format:
@@ -43,4 +43,5 @@ docs: update flag reference table in README
 
 1. Create a focused feature branch from `main`.
 2. Ensure all tests pass and no linter warnings are introduced.
-3. Open a Pull Request with a clear description of the changes and motivation.
+3. Update `README.md` and `skills/exenv/SKILL.md` if CLI behavior or annotations changed.
+4. Open a Pull Request with a clear description of the changes and motivation.
