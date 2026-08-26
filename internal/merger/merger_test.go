@@ -91,3 +91,56 @@ CUSTOM_FLAG=true
 `
 	assert.Equal(t, expected, rendered)
 }
+
+func TestMerge_ShellEnvInheritance(t *testing.T) {
+	templateSrc := `
+STRIPE_KEY=
+PORT=8080
+DATABASE_URL=postgres://localhost/db
+`
+	existingSrc := `PORT=3000`
+
+	tmpl, err := ast.Tokenize(templateSrc)
+	require.NoError(t, err)
+
+	mockEnv := map[string]string{
+		"STRIPE_KEY":   "sk_test_mock_123",
+		"DATABASE_URL": "postgres://prod-db:5432/app",
+	}
+	lookup := func(k string) (string, bool) {
+		v, ok := mockEnv[k]
+		return v, ok
+	}
+
+	// Merge with shell lookup enabled
+	res, err := merger.MergeWithOptions(tmpl, existingSrc, merger.Options{
+		Force:     false,
+		IgnoreEnv: false,
+		LookupEnv: lookup,
+	})
+	require.NoError(t, err)
+
+	// STRIPE_KEY should take shell value
+	assert.Equal(t, "sk_test_mock_123", res.PrefillValues["STRIPE_KEY"])
+	assert.Equal(t, merger.StatusShell, res.DiffStatuses["STRIPE_KEY"])
+	assert.Equal(t, "sk_test_mock_123", res.ShellValues["STRIPE_KEY"])
+
+	// PORT should retain existing .env value
+	assert.Equal(t, "3000", res.PrefillValues["PORT"])
+	assert.Equal(t, merger.StatusUnchanged, res.DiffStatuses["PORT"])
+
+	// DATABASE_URL in template should be overridden by shell env
+	assert.Equal(t, "postgres://prod-db:5432/app", res.PrefillValues["DATABASE_URL"])
+	assert.Equal(t, merger.StatusShell, res.DiffStatuses["DATABASE_URL"])
+
+	// Test with IgnoreEnv: true
+	resNoEnv, err := merger.MergeWithOptions(tmpl, existingSrc, merger.Options{
+		Force:     false,
+		IgnoreEnv: true,
+		LookupEnv: lookup,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "", resNoEnv.PrefillValues["STRIPE_KEY"])
+	assert.Equal(t, merger.StatusNew, resNoEnv.DiffStatuses["STRIPE_KEY"])
+	assert.Equal(t, "postgres://localhost/db", resNoEnv.PrefillValues["DATABASE_URL"])
+}
