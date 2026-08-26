@@ -1,6 +1,6 @@
 # Binaries
-bin/
-exenv
+/bin/
+/exenv
 *.exe
 *.exe~
 *.dll
