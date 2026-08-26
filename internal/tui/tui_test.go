@@ -67,3 +67,16 @@ API_KEY=secret_key
 	cardUnmasked := tui.RenderSummaryCard(file, answers, diffs, true)
 	assert.Contains(t, cardUnmasked, "my_secret_token")
 }
+
+func TestRenderSummaryCard_WithShellStatus(t *testing.T) {
+	input := `GITHUB_TOKEN=token123`
+	file, err := ast.Tokenize(input)
+	require.NoError(t, err)
+
+	answers := map[string]string{"GITHUB_TOKEN": "ghp_mock_token"}
+	diffs := map[string]merger.DiffStatus{"GITHUB_TOKEN": merger.StatusShell}
+
+	card := tui.RenderSummaryCard(file, answers, diffs, false)
+	assert.Contains(t, card, "SHELL")
+	assert.Contains(t, card, "GITHUB_TOKEN")
+}

@@ -9,6 +9,7 @@ var (
 	BlueColor    = lipgloss.Color("#8BE9FD")
 	MutedColor   = lipgloss.Color("#6272A4")
 	RedColor     = lipgloss.Color("#FF5555")
+	AmberColor   = lipgloss.Color("#F1FA8C")
 
 	TitleStyle = lipgloss.NewStyle().
 			Bold(true).
@@ -55,5 +56,11 @@ var (
 			Bold(true).
 			Foreground(lipgloss.Color("#FFFFFF")).
 			Background(BlueColor).
+			Padding(0, 1)
+
+	BadgeShell = lipgloss.NewStyle().
+			Bold(true).
+			Foreground(lipgloss.Color("#000000")).
+			Background(AmberColor).
 			Padding(0, 1)
 )

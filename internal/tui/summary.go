@@ -14,7 +14,7 @@ import (
 func RenderSummaryCard(tmpl *ast.File, answers map[string]string, diffs map[string]merger.DiffStatus, showSecrets bool) string {
 	var rows []string
 
-	newCount, modCount, unchCount := 0, 0, 0
+	newCount, modCount, unchCount, shellCount := 0, 0, 0, 0
 
 	for _, v := range tmpl.Variables() {
 		status := diffs[v.Key]
@@ -28,6 +28,9 @@ func RenderSummaryCard(tmpl *ast.File, answers map[string]string, diffs map[stri
 
 		var badge string
 		switch status {
+		case merger.StatusShell:
+			badge = BadgeShell.Render("⚡ SHELL")
+			shellCount++
 		case merger.StatusNew:
 			badge = BadgeNew.Render("+ NEW")
 			newCount++
@@ -45,8 +48,9 @@ func RenderSummaryCard(tmpl *ast.File, answers map[string]string, diffs map[stri
 
 	header := TitleStyle.Render("Configuration Summary")
 	stats := fmt.Sprintf(
-		"Total Variables: %d  |  %s  |  %s  |  %s",
+		"Total Variables: %d  |  %s  |  %s  |  %s  |  %s",
 		len(tmpl.Variables()),
+		BadgeShell.Render(fmt.Sprintf("%d Shell", shellCount)),
 		SuccessStyle.Render(fmt.Sprintf("%d New", newCount)),
 		WarningStyle.Render(fmt.Sprintf("%d Modified", modCount)),
 		MutedStyle.Render(fmt.Sprintf("%d Unchanged", unchCount)),

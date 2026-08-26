@@ -14,6 +14,7 @@ import (
 type FormOptions struct {
 	ShowSecrets   bool
 	PrefillValues map[string]string
+	ShellValues   map[string]string
 }
 
 // BuildForm constructs a multi-group huh.Form from the parsed AST file.
@@ -41,7 +42,8 @@ func BuildForm(file *ast.File, answers map[string]*string, opts FormOptions) (*h
 			}
 		case *ast.VariableNode:
 			valPtr := getAnswerPtr(answers, n.Key, opts.PrefillValues[n.Key], n.Value)
-			field := createField(n, valPtr, opts.ShowSecrets)
+			_, hasShell := opts.ShellValues[n.Key]
+			field := createField(n, valPtr, opts.ShowSecrets, hasShell)
 			currentFields = append(currentFields, field)
 		}
 	}
@@ -67,9 +69,15 @@ func getAnswerPtr(answers map[string]*string, key, prefill, defaultVal string) *
 	return answers[key]
 }
 
-func createField(v *ast.VariableNode, valPtr *string, showSecrets bool) huh.Field {
+func createField(v *ast.VariableNode, valPtr *string, showSecrets, hasShell bool) huh.Field {
 	meta := parser.ParseMeta(v)
 	desc := meta.Description
+	if hasShell {
+		if desc != "" {
+			desc += " "
+		}
+		desc += "[⚡ shell env detected]"
+	}
 	if meta.HasDynamicRef {
 		if desc != "" {
 			desc += " "
