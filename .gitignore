@@ -1,0 +1,26 @@
+# Binaries
+bin/
+exenv
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.out
+coverage.txt
+coverage.html
+
+# Environment files
+.env
+.env.bak
+.env.local
+.env.*.local
+
+# IDE / Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
