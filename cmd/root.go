@@ -42,6 +42,7 @@ converts them into .env files with comment guidance, validation, and merge safet
 	f.BoolVar(&cfg.NoBackup, "no-backup", false, "Do not create .env.bak when overwriting an existing .env")
 	f.IntVar(&cfg.MaxDepth, "max-depth", 5, "Maximum directory search depth")
 	f.BoolVar(&cfg.ShowSecrets, "show-secrets", false, "Display secret values in plain text")
+	f.BoolVar(&cfg.NoEnv, "no-env", false, "Do not inherit environment variables from current shell session")
 
 	rootCmd.Version = Version
 	return rootCmd

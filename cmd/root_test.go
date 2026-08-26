@@ -105,3 +105,40 @@ SECRET_TOKEN=
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "required variable SECRET_TOKEN has no default value")
 }
+
+func TestRootCmd_ShellEnvInheritanceAndNoEnvFlag(t *testing.T) {
+	t.Setenv("APP_SECRET_KEY", "shell_injected_secret_456")
+
+	tmpDir := t.TempDir()
+	tmplPath := filepath.Join(tmpDir, ".env.example")
+	tmplContent := `APP_SECRET_KEY=`
+	require.NoError(t, os.WriteFile(tmplPath, []byte(tmplContent), 0644))
+
+	// 1. With default shell inheritance
+	outBuf1 := new(bytes.Buffer)
+	root1 := cmd.NewRootCmd()
+	root1.SetOut(outBuf1)
+	root1.SetArgs([]string{
+		"-s", tmplPath,
+		"-d",
+		"--dry-run",
+	})
+	err := root1.Execute()
+	require.NoError(t, err)
+	assert.Contains(t, outBuf1.String(), "APP_SECRET_KEY=shell_injected_secret_456")
+
+	// 2. With --no-env flag
+	outBuf2 := new(bytes.Buffer)
+	root2 := cmd.NewRootCmd()
+	root2.SetOut(outBuf2)
+	root2.SetArgs([]string{
+		"-s", tmplPath,
+		"-d",
+		"--no-env",
+		"--dry-run",
+	})
+	err = root2.Execute()
+	require.NoError(t, err)
+	assert.Contains(t, outBuf2.String(), "APP_SECRET_KEY=\n")
+	assert.NotContains(t, outBuf2.String(), "shell_injected_secret_456")
+}

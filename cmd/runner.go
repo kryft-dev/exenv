@@ -35,7 +35,11 @@ func Run(cfg *Config, stdout, stderr io.Writer) error {
 		existingSrc = string(exData)
 	}
 
-	mergeRes, err := merger.Merge(tmpl, existingSrc, cfg.Force)
+	mergeRes, err := merger.MergeWithOptions(tmpl, existingSrc, merger.Options{
+		Force:     cfg.Force,
+		IgnoreEnv: cfg.NoEnv,
+		LookupEnv: os.LookupEnv,
+	})
 	if err != nil {
 		return fmt.Errorf("failed to merge with existing .env: %w", err)
 	}
@@ -106,6 +110,7 @@ func collectAnswers(tmpl *ast.File, mergeRes *merger.Result, cfg *Config) (map[s
 	form, err := tui.BuildForm(tmpl, formAnswers, tui.FormOptions{
 		ShowSecrets:   cfg.ShowSecrets,
 		PrefillValues: mergeRes.PrefillValues,
+		ShellValues:   mergeRes.ShellValues,
 	})
 	if err != nil {
 		return nil, err

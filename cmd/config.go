@@ -10,6 +10,7 @@ type Config struct {
 	DryRun      bool
 	NoIgnore    bool
 	NoBackup    bool
+	NoEnv       bool
 	MaxDepth    int
 	ShowSecrets bool
 }
