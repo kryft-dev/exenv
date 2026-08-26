@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>exenv - Interactive .env Generator</title>
+  <link rel="stylesheet" href="https://unpkg.com/terminal.css@0.7.4/dist/terminal.min.css" />
+  <style>
+    :root {
+      --global-font-size: 15px;
+      --global-line-height: 1.5;
+      --font-stack: "JetBrains Mono", "Fira Code", monospace;
+      --background-color: #0f111a;
+      --font-color: #e6edf3;
+      --primary-color: #7d56f4;
+      --secondary-color: #04b575;
+      --block-background-color: #161b22;
+      --card-background-color: #161b22;
+      --border-color: #30363d;
+    }
+    body {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+    header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border: 1px solid var(--border-color);
+      border-radius: 3px;
+      margin-right: 0.3rem;
+    }
+    .badge-primary { background-color: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+    .badge-success { background-color: var(--secondary-color); color: #000; border-color: var(--secondary-color); }
+    pre {
+      background-color: var(--block-background-color);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    code {
+      font-family: inherit;
+      color: #ffb86c;
+    }
+    pre code {
+      color: var(--font-color);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+    }
+    th, td {
+      border: 1px solid var(--border-color);
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+    }
+    th {
+      background-color: #1f242c;
+    }
+    .terminal-card {
+      border: 1px solid var(--border-color);
+      background-color: var(--card-background-color);
+      border-radius: 4px;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    nav ul {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin-top: 1rem;
+    }
+    nav a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="terminal">
+
+  <header>
+    <h1>exenv</h1>
+    <p>Interactive .env generator from example templates with comment guidance, type inference, shell inheritance, and merge safety.</p>
+    <nav>
+      <ul>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#usage">Usage</a></li>
+        <li><a href="#flags">CLI Flags</a></li>
+        <li><a href="#annotations">Annotations</a></li>
+        <li><a href="https://github.com/kryft-dev/exenv">GitHub</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="overview">
+      <h2>Overview</h2>
+      <p>
+        <code>exenv</code> simplifies project onboarding by discovering template files (<code>.env.example</code>, <code>.env.sample</code>, <code>.env.template</code>) and interactively stepping developers through each variable. It preserves layout, comments, and quoting, auto-populates existing values or ambient shell exports, and safeguards against overwriting local configurations.
+      </p>
+    </section>
+
+    <section id="installation">
+      <h2>Installation</h2>
+      <div class="terminal-card">
+        <h3>Install via Go</h3>
+        <pre><code>go install github.com/kryft-dev/exenv@latest</code></pre>
+      </div>
+
+      <div class="terminal-card">
+        <h3>Pre-built Binaries</h3>
+        <p>Download cross-platform binaries (Linux, macOS, Windows) from the <a href="https://github.com/kryft-dev/exenv/releases">GitHub Releases page</a>.</p>
+      </div>
+    </section>
+
+    <section id="usage">
+      <h2>Usage</h2>
+      <p>Navigate to any project root containing a template file and run:</p>
+      <pre><code># Automatic discovery in current directory or subdirectories
+exenv
+
+# Specify explicit template and target files
+exenv .env.example .env.local
+exenv --source config/.env.template --out config/.env
+
+# Non-interactive CI/CD execution
+exenv --defaults
+
+# Dry-run to preview output
+exenv --dry-run</code></pre>
+    </section>
+
+    <section id="flags">
+      <h2>CLI Flags</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Flag</th>
+            <th>Short</th>
+            <th>Description</th>
+            <th>Default</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--source</code></td>
+            <td><code>-s</code></td>
+            <td>Path to source template file</td>
+            <td>Auto-discovered</td>
+          </tr>
+          <tr>
+            <td><code>--out</code></td>
+            <td><code>-o</code></td>
+            <td>Path to target output file</td>
+            <td><code>.env</code></td>
+          </tr>
+          <tr>
+            <td><code>--defaults</code></td>
+            <td><code>-d</code></td>
+            <td>Non-interactive mode using default values</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--force</code></td>
+            <td><code>-f</code></td>
+            <td>Overwrite existing .env without pre-filling current values</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--yes</code></td>
+            <td><code>-y</code></td>
+            <td>Skip final review summary confirmation prompt</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--dry-run</code></td>
+            <td></td>
+            <td>Print generated output to stdout instead of disk</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--no-env</code></td>
+            <td></td>
+            <td>Do not inherit environment variables from shell session</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--no-ignore</code></td>
+            <td></td>
+            <td>Do not respect .gitignore rules during discovery</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--no-backup</code></td>
+            <td></td>
+            <td>Do not create .env.bak when overwriting existing .env</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--show-secrets</code></td>
+            <td></td>
+            <td>Display secret values in plain text</td>
+            <td><code>false</code></td>
+          </tr>
+          <tr>
+            <td><code>--max-depth</code></td>
+            <td></td>
+            <td>Maximum directory search depth</td>
+            <td><code>5</code></td>
+          </tr>
+          <tr>
+            <td><code>--version</code></td>
+            <td><code>-v</code></td>
+            <td>Display version number</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="annotations">
+      <h2>Template Annotations</h2>
+      <p>Annotate your <code>.env.example</code> comments to configure field behavior:</p>
+      <pre><code># Application environment
+# @options dev,staging,prod
+# @required
+APP_ENV=dev
+
+# Stripe private API key
+# @secret
+STRIPE_SECRET_KEY=
+
+# Enable experimental features
+# @bool
+ENABLE_BETA=false</code></pre>
+
+      <ul>
+        <li><code>@secret</code>: Masks input in password mode.</li>
+        <li><code>@public</code>: Overrides secret heuristics for sensitive key names.</li>
+        <li><code>@required</code>: Requires non-empty input before allowing progression.</li>
+        <li><code>@options val1,val2,val3</code>: Displays an interactive selection dropdown.</li>
+        <li><code>@bool</code> or <code>@type bool</code>: Renders a boolean selector (true/false).</li>
+      </ul>
+    </section>
+
+    <section id="features">
+      <h2>Key Features</h2>
+      <div class="terminal-card">
+        <h3>Breadth-First Template Discovery</h3>
+        <p>Searches shallowest directories first, respecting <code>.gitignore</code> and automatically skipping dependency folders such as <code>node_modules</code>, <code>vendor</code>, <code>.venv</code>, and <code>dist</code>.</p>
+      </div>
+
+      <div class="terminal-card">
+        <h3>Merge Safety & Orphan Preservation</h3>
+        <p>If a target <code>.env</code> exists, current values are pre-filled so existing secrets are not lost. Local custom variables absent from the template are automatically preserved at the bottom under a dedicated comment section.</p>
+      </div>
+
+      <div class="terminal-card">
+        <h3>Shell Environment Inheritance</h3>
+        <p>Matching environment variables already exported in your terminal session are auto-detected and pre-filled with a <code>[⚡ shell env detected]</code> indicator.</p>
+      </div>
+
+      <div class="terminal-card">
+        <h3>Atomic File Writing</h3>
+        <p>New <code>.env</code> files are created with restricted <code>0600</code> permissions (owner read/write only). When updating an existing file, a backup <code>.env.bak</code> is automatically generated.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <hr>
+    <p>Released under the <a href="https://github.com/kryft-dev/exenv/blob/main/LICENSE">MIT License</a>. Maintained by <a href="https://github.com/kryft-dev">Kryft</a>.</p>
+  </footer>
+
+</body>
+</html>
