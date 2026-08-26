@@ -1,0 +1,7 @@
+title: exenv
+description: Interactive .env generator from example templates with comment guidance, type inference, shell inheritance, and merge safety.
+theme: jekyll-theme-hacker
+show_downloads: true
+github:
+  is_project_page: true
+  repository_url: https://github.com/kryft-dev/exenv
