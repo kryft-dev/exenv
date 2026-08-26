@@ -23,9 +23,13 @@ builds:
       - -s -w -X github.com/kryft-dev/exenv/cmd.Version={{.Version}}
 
 archives:
+  - id: exenv-binary
+    formats:
+      - binary
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
   - id: exenv-archive
-    builds:
-      - exenv
+    formats:
+      - tar.gz
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
@@ -38,6 +42,10 @@ archives:
 checksum:
   name_template: "checksums.txt"
 
+release:
+  mode: replace
+  make_latest: true
+
 changelog:
   sort: asc
   filters:
@@ -45,3 +53,5 @@ changelog:
       - "^docs:"
       - "^test:"
       - "^chore:"
+      - "^style:"
+      - "^ci:"
