@@ -1,4 +1,5 @@
 title: exenv
+url: "https://exenv.kryft.dev"
 description: Interactive .env generator from example templates with comment guidance, type inference, shell inheritance, and merge safety.
 theme: jekyll-theme-hacker
 show_downloads: true
